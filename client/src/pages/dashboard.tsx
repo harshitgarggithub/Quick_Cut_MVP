@@ -7,17 +7,27 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format } from "date-fns";
 import { Calendar, Clock, MapPin, User as UserIcon } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui/skeleton"
+import { useLocation } from "wouter";
+
 
 export default function Dashboard() {
+  const [, setLocation] = useLocation();
+
   const { user, isLoading: isAuthLoading } = useAuth();
   const { data: bookings, isLoading: isBookingsLoading } = useUserBookings();
 
   if (isAuthLoading) return null;
-  if (!user) {
-    window.location.href = "/api/login";
-    return null;
-  }
+  // if (!user) {
+  //   window.location.href = "/api/login";
+  //   return null;
+  // }
+   if (!user) {
+  setLocation("/login");
+  
+  return;
+}
+
 
   return (
     <div className="min-h-screen flex flex-col bg-muted/10">

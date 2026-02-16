@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, buildUrl, type Salon, type InsertSalon } from "@shared/routes";
+
+import { api, buildUrl, type InsertSalon } from "@shared/routes";
 import { useToast } from "@/hooks/use-toast";
 
 export function useSalons(filters?: { search?: string; category?: string; date?: string }) {

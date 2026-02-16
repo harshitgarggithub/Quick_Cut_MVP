@@ -4,14 +4,14 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
-import { isAuthenticated } from "./replit_integrations/auth";
+//import { isAuthenticated } from "./replit_integrations/auth";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
   // Auth Setup
-  await setupAuth(app);
+  //await setupAuth(app);
   registerAuthRoutes(app);
 
   // === SALONS ===
@@ -32,11 +32,16 @@ export async function registerRoutes(
     res.json({ ...salon, services, professionals });
   });
 
-  app.post(api.salons.create.path, isAuthenticated, async (req, res) => {
+  app.post(api.salons.create.path, async (req, res) => {
     try {
       const input = api.salons.create.input.parse(req.body);
-      const user = req.user as any;
-      const salon = await storage.createSalon({ ...input, ownerId: user.claims.sub });
+      // const user = req.user as any;
+      // const salon = await storage.createSalon({ ...input, ownerId: user.claims.sub });
+      const salon = await storage.createSalon({ 
+  ...input, 
+  ownerId: "local_dev_owner" 
+});
+
       res.status(201).json(salon);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -46,9 +51,11 @@ export async function registerRoutes(
     }
   });
 
-  app.get(api.salons.getOwnerSalons.path, isAuthenticated, async (req, res) => {
-    const user = req.user as any;
-    const salons = await storage.getSalonsByOwner(user.claims.sub);
+  app.get(api.salons.getOwnerSalons.path,async (req, res) => {
+    // const user = req.user as any;
+    // const salons = await storage.getSalonsByOwner(user.claims.sub);
+    const salons = await storage.getSalonsByOwner("system_seed_owner");
+
     res.json(salons);
   });
 
@@ -67,7 +74,7 @@ export async function registerRoutes(
 
   // === BOOKINGS ===
 
-  app.post(api.bookings.create.path, isAuthenticated, async (req, res) => {
+  app.post(api.bookings.create.path, async (req, res) => {
     try {
       const input = api.bookings.create.input.parse(req.body);
       // Validate slot availability first?
@@ -82,19 +89,22 @@ export async function registerRoutes(
     }
   });
 
-  app.get(api.bookings.listUserBookings.path, isAuthenticated, async (req, res) => {
-    const user = req.user as any;
-    const bookings = await storage.getBookingsByUser(user.claims.sub);
+  app.get(api.bookings.listUserBookings.path, async (req, res) => {
+    // const user = req.user as any;
+    // const bookings = await storage.getBookingsByUser(user.claims.sub);
+    const bookings = await storage.getBookingsByUser("system_seed_owner");
+
     res.json(bookings);
   });
 
-  app.get(api.bookings.listSalonBookings.path, isAuthenticated, async (req, res) => {
+  app.get(api.bookings.listSalonBookings.path, async (req: any, res) => {
     // Check if user owns salon?
-    const user = req.user as any;
+    //const user = req.user as any;
     const salonId = parseInt(req.params.salonId);
     const salon = await storage.getSalon(salonId);
     
-    if (!salon || salon.ownerId !== user.claims.sub) {
+    if (!salon)
+{
       return res.status(403).json({ message: "Forbidden" });
     }
 
@@ -102,7 +112,7 @@ export async function registerRoutes(
     res.json(bookings);
   });
 
-  app.patch(api.bookings.updateStatus.path, isAuthenticated, async (req, res) => {
+  app.patch(api.bookings.updateStatus.path, async (req: any, res) => {
     // Ideally verify ownership here too
     const { status } = req.body;
     const booking = await storage.updateBookingStatus(parseInt(req.params.id), status);

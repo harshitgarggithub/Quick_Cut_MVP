@@ -34,10 +34,10 @@ export default function SalonDetails() {
   if (!salon) return <div>Salon not found</div>;
 
   const handleBook = (serviceId: number) => {
-    if (!user) {
-      window.location.href = "/api/login";
-      return;
-    }
+    // if (!user) {
+    //   window.location.href = "/api/login";
+    //   return;
+    // }
     setLocation(`/book/${salon.id}/${serviceId}`);
   };
 

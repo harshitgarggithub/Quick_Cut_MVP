@@ -1,4 +1,7 @@
+import "dotenv/config";
+//import express from "express";
 import express, { type Request, Response, NextFunction } from "express";
+import { db } from "./db";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
@@ -15,6 +18,14 @@ declare module "http" {
 app.use(
   express.json({
     verify: (req, _res, buf) => {
+       const token = req.headers.authorization?.split(" ")[1];
+     console.log("Authorization Header:", req.headers.authorization);
+console.log("Extracted Token:", token);
+ if (!token) {
+  console.log("No token found");
+  return;
+  }
+
       req.rawBody = buf;
     },
   }),
@@ -30,7 +41,7 @@ export function log(message: string, source = "express") {
     hour12: true,
   });
 
-  console.log(`${formattedTime} [${source}] ${message}`);
+  //console.log(`${formattedTime} [${source}] ${message}`);
 }
 
 app.use((req, res, next) => {
@@ -90,14 +101,8 @@ app.use((req, res, next) => {
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || "5000", 10);
-  httpServer.listen(
-    {
-      port,
-      host: "0.0.0.0",
-      reusePort: true,
-    },
-    () => {
-      log(`serving on port ${port}`);
-    },
-  );
+  httpServer.listen(port, () => {
+  log(`Server running at http://localhost:${port}`);
+});
+
 })();

@@ -161,3 +161,7 @@ export function buildUrl(path: string, params?: Record<string, string | number>)
 export type SalonListResponse = z.infer<typeof api.salons.list.responses[200]>;
 export type SalonDetailResponse = z.infer<typeof api.salons.get.responses[200]>;
 export type BookingResponse = z.infer<typeof api.bookings.create.responses[201]>;
+export type InsertSalon = z.infer<typeof insertSalonSchema>;
+export type InsertBooking = z.infer<typeof insertBookingSchema>;
+
+// export type InsertBooking = z.infer<typeof InsertBooking>;

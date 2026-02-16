@@ -117,8 +117,10 @@ export const insertBookingSchema = createInsertSchema(bookings).omit({
   createdAt: true, 
   status: true, 
   paymentStatus: true,
-  stripePaymentIntentId: true 
+  stripePaymentIntentId: true,
+  userId: true        // ✅ ADD THIS LINE
 });
+
 
 // === EXPLICIT API TYPES ===
 

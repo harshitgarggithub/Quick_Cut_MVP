@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { format, addDays } from "date-fns";
 import { Loader2, CheckCircle2, Calendar as CalendarIcon, Clock } from "lucide-react";
+import { supabase } from "@/lib/supabase";
 
 export default function BookingPage() {
   const [match, params] = useRoute("/book/:salonId/:serviceId");
@@ -35,11 +36,19 @@ export default function BookingPage() {
   const service = salon.services.find(s => s.id === serviceId);
   if (!service) return <div>Service not found</div>;
 
-  const handleBooking = () => {
-    if (!user || !selectedProId || !date || !selectedTime) return;
+  const handleBooking = async () => {
+  if (!selectedProId || !date || !selectedTime) return;
 
-    createBooking({
-      userId: user.id, // This will be ignored by backend as it takes from session, but typescript needs it
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+
+  if (!token) {
+    alert("Please login first");
+    return;
+  }
+
+  createBooking({
+    data: {
       salonId,
       serviceId,
       professionalId: selectedProId,
@@ -47,13 +56,15 @@ export default function BookingPage() {
       bookingTime: selectedTime,
       paymentType,
       totalAmount: service.price,
-      paidAmount: paymentType === 'token' ? Math.round(service.price * 0.2) : service.price,
-    }, {
-      onSuccess: () => {
-        setLocation("/dashboard");
-      }
-    });
-  };
+      paidAmount:
+        paymentType === "token"
+          ? Math.round(service.price * 0.2)
+          : service.price,
+    },
+    token,
+  });
+};
+
 
   return (
     <div className="min-h-screen flex flex-col bg-muted/10">

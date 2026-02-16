@@ -1,5 +1,6 @@
 import { useAuth } from "@/hooks/use-auth";
-import { useOwnerSalons, useCreateSalon, useSalonBookings, useUpdateBookingStatus } from "@/hooks/use-salons";
+//useSalonBookings
+import { useOwnerSalons, useCreateSalon, useUpdateBookingStatus } from "@/hooks/use-salons";
 import { useSalonBookings as useBookings } from "@/hooks/use-bookings";
 import { NavBar } from "@/components/nav-bar";
 import { Button } from "@/components/ui/button";
@@ -14,9 +15,12 @@ import { insertSalonSchema } from "@shared/schema";
 import { z } from "zod";
 import { Loader2, Plus, Building2, CalendarCheck } from "lucide-react";
 import { useState } from "react";
+import { useLocation } from "wouter";
 
 // Mock implementation for the example - in real app would use the hook
 export default function OwnerDashboard() {
+  const [, setLocation] = useLocation();
+
   const { user, isLoading: isAuthLoading } = useAuth();
   const { data: salons, isLoading: isSalonsLoading } = useOwnerSalons();
   const { mutate: createSalon, isPending: isCreating } = useCreateSalon();
@@ -44,10 +48,19 @@ export default function OwnerDashboard() {
   };
 
   if (isAuthLoading) return null;
-  if (!user) {
-    window.location.href = "/api/login";
-    return null;
-  }
+  // if (!user) {
+  //   window.location.href = "/api/login";
+  //   return null;
+  // }
+//   if (!user) {
+//   return <div>Please login (Auth coming soon)</div>;
+// }
+if (!user) {
+  setLocation("/login");
+  return;
+}
+
+
 
   return (
     <div className="min-h-screen flex flex-col bg-muted/10">

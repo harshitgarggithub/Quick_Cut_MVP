@@ -11,7 +11,11 @@ export function redirectToLogin(toast?: (options: { title: string; description: 
       variant: "destructive",
     });
   }
+  // setTimeout(() => {
+  //   window.location.href = "/api/login";
+  // }, 500);
   setTimeout(() => {
-    window.location.href = "/api/login";
-  }, 500);
+  console.log("User unauthorized - login required");
+}, 500);
+
 }
